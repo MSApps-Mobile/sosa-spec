@@ -86,5 +86,3 @@ MIT — use it, fork it, build on it.
 Created by [Michal Shatz](https://linkedin.com/in/michalshatz) / [MSApps](https://msapps.mobi)
 
 Part of the [OpsAgent](https://www.linkedin.com/company/opsagent) project.
-
-[temporary broken link](docs/does-not-exist.md)
