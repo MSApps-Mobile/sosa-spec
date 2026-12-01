@@ -75,7 +75,7 @@ Every agent operation follows a three-phase loop:
 
 - [Full Specification](docs/SPECIFICATION.md) — Complete SOSA v1.0 spec
 - [Enforcement Guide](docs/ENFORCEMENT.md) — CI/CD, local, and human review enforcement
-- [Whitepaper](docs/sosa-whitepaper.pdf) — Extended technical paper
+- [Whitepaper](https://github.com/MSApps-Mobile/claude-plugins/blob/main/docs/sosa-whitepaper.pdf) — Extended technical paper
 
 ## License
 
