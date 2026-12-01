@@ -1,2 +1,1 @@
 # Known-broken links, tracked so CI is green today. Remove a line once its target exists.
-README.md: docs/sosa-whitepaper.pdf
