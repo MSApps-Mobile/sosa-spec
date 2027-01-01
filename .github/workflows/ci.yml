@@ -17,5 +17,10 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Every relative Markdown link resolves
         run: python3 scripts/check-md-links.py .
-  # scripts/sosa-lint.sh is not run here: it does not parse (bash -n fails at line 54,
-  # `echo "..."if grep ...`), so it cannot run headless until that script is fixed.
+  sosa-lint:
+    name: sosa-lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Lint the repo tree and self-test the linter
+        run: bash scripts/test-sosa-lint.sh
