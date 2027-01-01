@@ -1,5 +1,5 @@
 #!/bin/bash
-# SOSA™ Compliance Linter
+# SOSA Compliance Linter
 # Usage: ./scripts/sosa-lint.sh [--no-role-spec-required] [/path/to/agent-or-plugin]
 #
 # --no-role-spec-required  report missing role spec files as a warning, not an
@@ -17,14 +17,33 @@ TARGET="${1:-.}"
 ERRORS=0
 WARNINGS=0
 
-echo "🔍 SOSA™ Compliance Lint — $(date)"
+# A linter that cannot read its target has checked nothing, so it must not pass.
+if [ ! -d "$TARGET" ] || [ ! -r "$TARGET" ] || [ ! -x "$TARGET" ]; then
+  echo "❌ FAILED — target is not a readable folder: $TARGET"
+  exit 1
+fi
+
+# search <grep arguments>: 0 = found, 1 = not found. A grep that could not read
+# something (exit 2 or more) counts as an error instead of as "not found".
+# No -q: with it, grep reports a match and hides the file it could not read.
+search() {
+  local rc=0
+  grep "$@" >/dev/null || rc=$?
+  if [ "$rc" -ge 2 ]; then
+    echo "  ❌ Could not read everything under the target (grep exit $rc)"
+    ERRORS=$((ERRORS + 1))
+  fi
+  return "$rc"
+}
+
+echo "🔍 SOSA Compliance Lint — $(date)"
 echo "Target: $TARGET"
 echo "---"
 
 # Pillar 1: Supervised — check for approval/escalation patterns
 echo ""
 echo "📋 Pillar 1: Supervised"
-if grep -rq "approval\|escalat\|human.*confirm\|trust.*gradient" "$TARGET" 2>/dev/null; then
+if search -r "approval\|escalat\|human.*confirm\|trust.*gradient" "$TARGET"; then
   echo "  ✅ Supervision patterns found"
 else
   echo "  ⚠️  No supervision/approval patterns detected"
@@ -56,17 +75,17 @@ done
 # Pillar 3: Secured — check for hardcoded secrets
 echo ""
 echo "📋 Pillar 3: Secured"
-if grep -rqE "(api[_-]?key|password|secret|token)\s*[:=]\s*['\"][^'\"]{8,}" "$TARGET" --include="*.py" --include="*.js" --include="*.ts" --include="*.json" --include="*.yml" --include="*.yaml" 2>/dev/null; then
+if search -rE "(api[_-]?key|password|secret|token)['\"]?[[:space:]]*[:=][[:space:]]*['\"][^'\"]{8,}" "$TARGET" --include="*.py" --include="*.js" --include="*.ts" --include="*.json" --include="*.yml" --include="*.yaml"; then
   echo "  ❌ Potential hardcoded secrets detected!"
   ERRORS=$((ERRORS + 1))
 else
   echo "  ✅ No hardcoded secrets found"
 fi
 
-# Pillar 4: Agents — check for formal agent definition
+# Pillar 4: Accountable — check that what the agent can do is declared
 echo ""
-echo "📋 Pillar 4: Agents"
-if grep -rq "tools\|tool.*manifest\|capability" "$TARGET" 2>/dev/null; then
+echo "📋 Pillar 4: Accountable"
+if search -r "tools\|tool.*manifest\|capability" "$TARGET"; then
   echo "  ✅ Tool/capability declarations found"
 else
   echo "  ⚠️  No tool manifest or capability declarations detected"
@@ -76,7 +95,7 @@ fi
 # Summary
 echo ""
 echo "---"
-echo "SOSA™ Lint Results:"
+echo "SOSA Lint Results:"
 echo "  Errors:   $ERRORS"
 echo "  Warnings: $WARNINGS"
 
